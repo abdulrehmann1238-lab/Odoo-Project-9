@@ -1,0 +1,14 @@
+# IDEs
+.vscode/
+.idea/
+
+# Local Server
+serve.ps1
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Temporary files
+*.tmp
+*.log
