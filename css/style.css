@@ -97,28 +97,50 @@ html {
     100% { transform: scale(1); opacity: 0.5; }
 }
 
-/* Button Subtle Press */
-button:active {
-    transform: scale(0.98);
+/* Custom Scrollbar for Sidebar */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
 }
 
-/* Responsive Table */
-.data-table-wrapper {
-    @apply overflow-x-auto rounded-xl border border-enterprise-200;
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
 }
 
-.data-table {
-    @apply w-full text-left border-collapse;
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #e2e8f0;
+    border-radius: 10px;
 }
 
-.data-table th {
-    @apply px-6 py-4 bg-enterprise-50 text-enterprise-500 font-semibold text-xs uppercase tracking-wider;
+/* Industrial Grid Utility */
+.industrial-grid {
+    background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+    background-size: 24px 24px;
 }
 
-.data-table td {
-    @apply px-6 py-4 border-t border-enterprise-100 text-sm;
+/* Gantt Chart Components */
+.gantt-row {
+    @apply h-12 border-b border-enterprise-100 flex items-center relative;
 }
 
-.data-table tr:hover td {
-    @apply bg-enterprise-50/50;
+.gantt-bar {
+    @apply absolute h-6 rounded-md shadow-sm border border-enterprise-accent/20 transition-all cursor-pointer hover:shadow-md flex items-center px-3;
+}
+
+.gantt-label {
+    @apply text-[10px] font-bold text-white uppercase truncate;
+}
+
+/* Shop Floor Board */
+.shop-floor-card {
+    @apply p-4 bg-white rounded-xl border-l-4 border-enterprise-accent shadow-sm hover:shadow-md transition-all;
+}
+
+/* Unit Badge */
+.unit-badge {
+    @apply px-2 py-0.5 bg-enterprise-100 text-enterprise-500 rounded text-[10px] font-bold uppercase;
+}
+
+/* Advanced Calculator Styles */
+.calc-input {
+    @apply w-full bg-enterprise-50 border border-enterprise-200 rounded-lg p-2 text-right font-mono text-sm focus:bg-white focus:ring-2 focus:ring-enterprise-accent/10 outline-none transition-all;
 }

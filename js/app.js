@@ -1,5 +1,6 @@
 /**
- * Enterprise Operations System - Core Application Logic
+ * OdooPrime Enterprise ERP - Core Application Logic
+ * Industrial Grade: Manufacturing, Exhibition & Fabrication
  */
 
 const app = {
@@ -7,22 +8,15 @@ const app = {
     isAuthenticated: false,
     
     init() {
-        console.log('System Initializing...');
+        console.log('ERP System Initializing...');
         this.initLoadingSequence();
         this.setupNavigation();
-        this.renderDashboard(); // Pre-render dashboard
-        
-        // Initialize Lucide icons
+        this.renderDashboard(); 
         lucide.createIcons();
     },
 
     initLoadingSequence() {
-        const tl = gsap.timeline({
-            onComplete: () => {
-                this.showApp();
-            }
-        });
-
+        const tl = gsap.timeline({ onComplete: () => this.showApp() });
         tl.to('#loader-text', { opacity: 1, duration: 0.5, delay: 0.5 });
         tl.to('#loader-progress', { 
             clipPath: 'inset(0% 0 0 0)', 
@@ -39,83 +33,44 @@ const app = {
             duration: 0.8, 
             ease: "power4.inOut",
             delay: 0.5,
-            onComplete: () => {
-                document.getElementById('loading-screen').classList.add('hidden');
-            }
+            onComplete: () => document.getElementById('loading-screen').classList.add('hidden')
         });
     },
 
     showApp() {
         const shell = document.getElementById('app-shell');
         shell.classList.remove('hidden');
-        
         gsap.to(shell, { opacity: 1, duration: 1, ease: "power2.out" });
-        
-        // Ensure sidebar and header are managed based on authentication
-        if (this.isAuthenticated) {
-            this.revealInterface();
-        } else {
-            this.animateLogin();
-        }
+        if (this.isAuthenticated) this.revealInterface();
+        else this.animateLogin();
     },
 
     animateLogin() {
-        gsap.from('#login-card', { 
-            y: 40, 
-            opacity: 0, 
-            duration: 1.2, 
-            ease: "expo.out",
-            delay: 0.2
-        });
+        gsap.from('#login-card', { y: 40, opacity: 0, duration: 1.2, ease: "expo.out", delay: 0.2 });
     },
 
     login() {
-        console.log('Authenticating...');
         const btn = document.querySelector('#view-login button');
-        const originalText = btn.innerHTML;
-        
         btn.innerHTML = '<i data-lucide="refresh-cw" class="w-5 h-5 animate-spin"></i>';
         lucide.createIcons();
-        
-        // Simulate auth delay
         setTimeout(() => {
             this.isAuthenticated = true;
-            
-            // Cinematic exit for login
             gsap.to('#view-login', { 
-                opacity: 0, 
-                scale: 1.05,
-                duration: 0.8, 
-                ease: "power4.inOut",
+                opacity: 0, scale: 1.05, duration: 0.8, ease: "power4.inOut",
                 onComplete: () => {
-                    // Navigate to dashboard - this will handle hiding view-login and showing the interface
                     this.revealInterface();
                     this.navigateTo('dashboard');
                 }
             });
-        }, 1500);
+        }, 1200);
     },
 
     revealInterface() {
         gsap.to('#sidebar', { x: 0, duration: 0.8, ease: "power3.out" });
         gsap.to('header', { 
-            y: 0, 
-            opacity: 1, 
-            duration: 0.6, 
-            ease: "power2.out",
-            onStart: () => {
-                document.querySelector('header').classList.remove('pointer-events-none');
-            }
+            opacity: 1, duration: 0.6, 
+            onStart: () => document.querySelector('header').classList.remove('pointer-events-none')
         });
-    },
-
-    animateLanding() {
-        const tl = gsap.timeline();
-        tl.from('#hero-badge', { y: 20, opacity: 0, duration: 0.6, ease: "power2.out", delay: 0.5 });
-        tl.from('#hero-title', { y: 30, opacity: 0, duration: 0.8, ease: "power2.out" }, "-=0.4");
-        tl.from('#hero-desc', { y: 20, opacity: 0, duration: 0.8, ease: "power2.out" }, "-=0.6");
-        tl.from('#hero-cta', { y: 20, opacity: 0, duration: 0.8, ease: "power2.out" }, "-=0.6");
-        tl.from('#hero-preview', { scale: 0.95, opacity: 0, duration: 1.2, ease: "expo.out" }, "-=0.4");
     },
 
     setupNavigation() {
@@ -130,156 +85,206 @@ const app = {
 
     navigateTo(view) {
         if (view === this.currentView) return;
-        console.log(`Navigating to: ${view}`);
-        
-        const allViews = document.querySelectorAll('.view-content');
         const targetView = document.getElementById(`view-${view}`) || document.getElementById('module-container');
-
-        // Cinematic transition: Fade out current, then fade in new
+        
         gsap.to('.view-content:not(.hidden)', {
-            opacity: 0,
-            y: -10,
-            duration: 0.2,
+            opacity: 0, y: -10, duration: 0.2,
             onComplete: () => {
-                // Hide ALL views
-                allViews.forEach(el => {
-                    el.classList.add('hidden');
-                    el.style.opacity = '0'; // Ensure opacity is reset for GSAP
-                });
-
-                // Special handling for full-screen views vs in-app views
-                if (view === 'landing' || view === 'login') {
-                    targetView.classList.remove('hidden');
-                    targetView.classList.add('absolute', 'inset-0', 'z-50');
-                } else {
-                    targetView.classList.remove('hidden');
-                    targetView.classList.remove('absolute', 'inset-0', 'z-50');
-                }
-
-                // Show target view
-                targetView.classList.remove('hidden');
+                document.querySelectorAll('.view-content').forEach(el => el.classList.add('hidden'));
                 
-                // Update Sidebar Active State
+                // Sidebar active state
                 document.querySelectorAll('.nav-link').forEach(link => {
-                    if (link.getAttribute('data-nav') === view) {
-                        link.classList.add('sidebar-item-active');
-                    } else {
-                        link.classList.remove('sidebar-item-active');
-                    }
+                    link.classList.toggle('sidebar-item-active', link.getAttribute('data-nav') === view);
                 });
 
-                // Update Page Title
-                const titles = {
-                    'dashboard': 'Executive Dashboard',
-                    'crm': 'Customer Relations Management',
-                    'manufacturing': 'Manufacturing Control',
-                    'inventory': 'Inventory & Warehousing',
-                    'quoting': 'Quoting System',
-                    'workforce': 'Workforce Planning',
-                    'reports': 'Analytics & Reports',
-                    'settings': 'System Settings'
-                };
-                document.getElementById('page-title').innerText = titles[view] || 'Enterprise System';
+                // Metadata
+                const meta = this.getModuleMeta(view);
+                document.getElementById('page-title').innerText = meta.title;
+                document.getElementById('page-subtitle').innerText = meta.subtitle;
 
-                // Render specific modules
-                if (view === 'crm') this.renderCRM();
-                if (view === 'manufacturing') this.renderManufacturing();
-                if (view === 'inventory') this.renderInventory();
-                if (view === 'quoting') this.renderQuoting();
-                if (view === 'workforce') this.renderWorkforce();
-                if (view === 'reports') this.renderReports();
-                if (view === 'settings') this.renderSettings();
+                // Render
+                this.renderModule(view);
 
-                // Fade in animation
-                gsap.to(targetView, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" });
-                
-                // Refresh Lucide Icons
+                targetView.classList.remove('hidden');
+                gsap.fromTo(targetView, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4 });
                 lucide.createIcons();
             }
         });
-
         this.currentView = view;
     },
 
-    // --- MODULE RENDERING ---
+    getModuleMeta(view) {
+        const map = {
+            dashboard: { title: 'Operations Hub', subtitle: 'Global Facility Overview' },
+            crm: { title: 'Sales Pipeline', subtitle: 'Client Engagement & Deals' },
+            quoting: { title: 'Advanced Estimator', subtitle: 'Material & Labor Calculation' },
+            design: { title: 'Design Management', subtitle: 'Creative Assets & Revisions' },
+            manufacturing: { title: 'Job Control', subtitle: 'Production Monitoring' },
+            scheduling: { title: 'Capacity Planning', subtitle: 'Plant & Staff Scheduling' },
+            shopfloor: { title: 'Shop Floor Live', subtitle: 'Real-time Station Activity' },
+            inventory: { title: 'Global Inventory', subtitle: 'Warehouse & Procurement' },
+            delivery: { title: 'Logistics Tracking', subtitle: 'Site Installation & Transport' },
+            invoicing: { title: 'Financial Billing', subtitle: 'Accounts Receivable' },
+            communications: { title: 'Command Center', subtitle: 'Unified Communications' },
+            reports: { title: 'Performance Analytics', subtitle: 'Job P&L & Division ROI' },
+            portal: { title: 'Client Experience', subtitle: 'External Access Portal' }
+        };
+        return map[view] || { title: 'System Module', subtitle: 'Enterprise Operations' };
+    },
+
+    renderModule(view) {
+        const container = document.getElementById('module-container');
+        if (view === 'dashboard') return this.renderDashboard();
+        
+        const renderers = {
+            crm: () => this.renderCRM(),
+            quoting: () => this.renderQuoting(),
+            design: () => this.renderDesign(),
+            manufacturing: () => this.renderManufacturing(),
+            scheduling: () => this.renderScheduling(),
+            shopfloor: () => this.renderShopFloor(),
+            inventory: () => this.renderInventory(),
+            delivery: () => this.renderDelivery(),
+            invoicing: () => this.renderInvoicing(),
+            communications: () => this.renderCommunications(),
+            reports: () => this.renderReports(),
+            portal: () => this.renderPortal()
+        };
+
+        if (renderers[view]) {
+            container.innerHTML = '';
+            renderers[view]();
+        }
+    },
+
+    // --- MODULE RENDERERS ---
 
     renderDashboard() {
         const container = document.querySelector('#view-dashboard .grid');
-        if (!container) return;
-        
-        container.innerHTML = MOCK_DATA.stats.map(stat => `
-            <div class="bg-white p-6 rounded-2xl border border-enterprise-200 shadow-sm hover:shadow-premium transition-all group">
+        container.innerHTML = MOCK_DATA.stats.map(s => `
+            <div class="bg-white p-6 rounded-2xl border border-enterprise-200 shadow-sm hover:shadow-md transition-all group">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-10 h-10 bg-enterprise-accent/10 rounded-lg flex items-center justify-center text-enterprise-accent group-hover:bg-enterprise-accent group-hover:text-white transition-colors">
-                        <i data-lucide="${this.getStatIcon(stat.id)}" class="w-5 h-5"></i>
+                    <div class="w-10 h-10 bg-enterprise-accent/10 rounded-xl flex items-center justify-center text-enterprise-accent group-hover:bg-enterprise-accent group-hover:text-white transition-all">
+                        <i data-lucide="${s.id === 'jobs' ? 'briefcase' : s.id === 'revenue' ? 'dollar-sign' : s.id === 'capacity' ? 'activity' : 'file-text'}" class="w-5 h-5"></i>
                     </div>
-                    <span class="text-xs font-bold ${stat.status === 'up' ? 'text-green-500' : 'text-red-500'} bg-enterprise-50 px-2 py-1 rounded-full border border-enterprise-100">
-                        ${stat.trend}
+                    <span class="text-xs font-bold ${s.status === 'up' ? 'text-green-500' : 'text-red-500'} bg-enterprise-50 px-2 py-1 rounded-full border border-enterprise-100">
+                        ${s.trend}
                     </span>
                 </div>
-                <h4 class="text-enterprise-500 text-sm font-medium">${stat.label}</h4>
-                <p class="text-2xl font-bold text-enterprise-900 mt-1">${stat.value}</p>
+                <p class="text-enterprise-500 text-xs font-bold uppercase tracking-wider">${s.label}</p>
+                <h3 class="text-2xl font-bold text-enterprise-900 mt-1">${s.value}</h3>
             </div>
         `).join('');
-    },
-
-    getStatIcon(id) {
-        const icons = { revenue: 'dollar-sign', jobs: 'briefcase', inventory: 'box', capacity: 'bar-chart' };
-        return icons[id] || 'circle';
     },
 
     renderCRM() {
         const container = document.getElementById('module-container');
         container.innerHTML = `
-            <div class="flex flex-col space-y-6">
-                <div class="flex justify-between items-center">
-                    <div class="flex space-x-2">
-                        <button class="px-4 py-2 bg-white border border-enterprise-200 rounded-lg text-sm font-medium hover:bg-enterprise-50">Filter</button>
-                        <button class="px-4 py-2 bg-white border border-enterprise-200 rounded-lg text-sm font-medium hover:bg-enterprise-50">Sort</button>
+            <div class="flex space-x-6 overflow-x-auto pb-6 custom-scrollbar h-full">
+                ${['Discovery', 'Qualified', 'Quoted', 'Negotiation', 'Won'].map(stage => `
+                    <div class="flex-shrink-0 w-80 bg-enterprise-100/50 rounded-2xl p-4 flex flex-col space-y-4">
+                        <div class="flex justify-between items-center px-1">
+                            <h4 class="text-xs font-bold uppercase tracking-widest text-enterprise-600">${stage}</h4>
+                            <span class="text-[10px] font-bold bg-white px-2 py-0.5 rounded-full border">${MOCK_DATA.crm.filter(d => d.stage === stage.toLowerCase()).length}</span>
+                        </div>
+                        <div class="space-y-4 overflow-y-auto">
+                            ${MOCK_DATA.crm.filter(d => d.stage === stage.toLowerCase()).map(d => `
+                                <div class="bg-white p-4 rounded-xl shadow-sm border border-enterprise-200 hover:border-enterprise-accent transition-all cursor-pointer group">
+                                    <div class="flex justify-between mb-2">
+                                        <span class="text-[10px] font-bold text-enterprise-400 uppercase">${d.type}</span>
+                                        <span class="text-xs font-bold text-enterprise-900">${d.value}</span>
+                                    </div>
+                                    <h5 class="font-bold text-enterprise-800 group-hover:text-enterprise-accent">${d.company}</h5>
+                                    <p class="text-xs text-enterprise-500 mt-1">${d.contact}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button class="w-full py-2 bg-white/50 border border-dashed border-enterprise-300 rounded-xl text-xs font-bold text-enterprise-400 hover:bg-white hover:text-enterprise-accent transition-all">+ Add Deal</button>
                     </div>
-                    <button onclick="app.showToast('Lead Created', 'New prospect added to discovery stage.')" class="px-4 py-2 bg-enterprise-accent text-white rounded-lg text-sm font-medium hover:bg-blue-600 transition-all flex items-center">
-                        <i data-lucide="plus" class="w-4 h-4 mr-2"></i> New Lead
-                    </button>
-                </div>
-                
-                <div class="flex space-x-6 overflow-x-auto pb-4">
-                    ${this.renderKanbanColumn('Discovery', 'discovery')}
-                    ${this.renderKanbanColumn('Proposal', 'proposal')}
-                    ${this.renderKanbanColumn('Negotiation', 'negotiation')}
-                    ${this.renderKanbanColumn('Closed Won', 'closed')}
-                </div>
+                `).join('')}
             </div>
         `;
     },
 
-    renderKanbanColumn(title, stage) {
-        const leads = MOCK_DATA.crm.filter(l => l.stage === stage);
-        return `
-            <div class="kanban-column flex-shrink-0 w-80">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="font-bold text-enterprise-700 flex items-center">
-                        ${title} <span class="ml-2 text-xs font-normal text-enterprise-400 bg-white px-2 py-0.5 rounded-full border">${leads.length}</span>
-                    </h3>
-                    <button class="text-enterprise-400 hover:text-enterprise-600"><i data-lucide="plus" class="w-4 h-4"></i></button>
-                </div>
-                <div class="space-y-4">
-                    ${leads.map(lead => `
-                        <div class="kanban-card group" onclick="app.showLeadDetail('${lead.id}')">
-                            <div class="flex justify-between items-start mb-2">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-enterprise-400">${lead.industry}</span>
-                                <span class="text-xs font-bold text-enterprise-900">${lead.value}</span>
+    renderQuoting() {
+        const container = document.getElementById('module-container');
+        container.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <div class="lg:col-span-3 space-y-6">
+                    <div class="bg-white rounded-2xl border border-enterprise-200 shadow-sm overflow-hidden">
+                        <div class="p-6 border-b border-enterprise-100 flex justify-between items-center bg-enterprise-50/50">
+                            <div class="flex items-center space-x-4">
+                                <h4 class="font-bold">Quote: Q-2024-8812</h4>
+                                <span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-[10px] font-bold uppercase">Draft Revision B</span>
                             </div>
-                            <h4 class="font-bold text-enterprise-800 mb-1">${lead.company}</h4>
-                            <p class="text-xs text-enterprise-500 mb-4">${lead.contact}</p>
-                            <div class="flex items-center justify-between">
-                                <div class="flex -space-x-2">
-                                    <div class="w-6 h-6 rounded-full bg-enterprise-accent border-2 border-white text-[8px] flex items-center justify-center text-white">JD</div>
-                                    <div class="w-6 h-6 rounded-full bg-enterprise-700 border-2 border-white text-[8px] flex items-center justify-center text-white">+</div>
-                                </div>
-                                <div class="text-[10px] font-bold text-enterprise-400">${lead.probability}% Prob.</div>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1.5 bg-white border border-enterprise-200 rounded-lg text-xs font-bold hover:bg-enterprise-50">v.History</button>
+                                <button class="px-3 py-1.5 bg-enterprise-accent text-white rounded-lg text-xs font-bold hover:bg-blue-600">Save Draft</button>
                             </div>
                         </div>
-                    `).join('')}
+                        
+                        <!-- Excel-style Builder -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="bg-enterprise-50 text-[10px] font-bold text-enterprise-400 uppercase tracking-widest">
+                                    <tr>
+                                        <th class="px-6 py-3">Item Description</th>
+                                        <th class="px-4 py-3">Qty</th>
+                                        <th class="px-4 py-3">UOM</th>
+                                        <th class="px-4 py-3">Cost/Unit</th>
+                                        <th class="px-4 py-3">Markup %</th>
+                                        <th class="px-6 py-3 text-right">Total (AUD)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-enterprise-100">
+                                    <tr>
+                                        <td class="px-6 py-4">
+                                            <p class="font-bold text-sm">Custom Alum. Frame Extrusion</p>
+                                            <p class="text-[10px] text-enterprise-400">40x40 Square Profile - Powdercoated</p>
+                                        </td>
+                                        <td class="px-4 py-4"><input type="number" value="120" class="calc-input w-20"></td>
+                                        <td class="px-4 py-4 text-xs font-bold">LM</td>
+                                        <td class="px-4 py-4 text-xs font-mono">$12.50</td>
+                                        <td class="px-4 py-4"><input type="number" value="35" class="calc-input w-16"></td>
+                                        <td class="px-6 py-4 text-right font-bold text-sm">$2,025.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4">
+                                            <p class="font-bold text-sm">Acrylic Face Panels 10mm</p>
+                                            <p class="text-[10px] text-enterprise-400">CNC Cut - Polished Edges</p>
+                                        </td>
+                                        <td class="px-4 py-4"><input type="number" value="45" class="calc-input w-20"></td>
+                                        <td class="px-4 py-4 text-xs font-bold">sqm</td>
+                                        <td class="px-4 py-4 text-xs font-mono">$85.00</td>
+                                        <td class="px-4 py-4"><input type="number" value="40" class="calc-input w-16"></td>
+                                        <td class="px-6 py-4 text-right font-bold text-sm">$5,355.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-enterprise-900 rounded-2xl p-6 text-white shadow-xl">
+                        <h4 class="font-bold mb-6 text-sm uppercase tracking-widest text-enterprise-400">Quote Summary</h4>
+                        <div class="space-y-4">
+                            <div class="flex justify-between text-xs text-enterprise-300">
+                                <span>Material Total</span>
+                                <span class="font-mono">$7,380.00</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-enterprise-300">
+                                <span>Fabrication Labor</span>
+                                <span class="font-mono">$2,450.00</span>
+                            </div>
+                            <div class="h-px bg-white/10 my-4"></div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm font-bold">Total (Ex GST)</span>
+                                <span class="text-2xl font-bold text-enterprise-accent">$9,830.00</span>
+                            </div>
+                        </div>
+                        <button class="w-full mt-8 py-3 bg-enterprise-accent text-white rounded-xl font-bold hover:bg-blue-600 transition-all shadow-lg shadow-enterprise-accent/20">Convert to Job Bag</button>
+                    </div>
                 </div>
             </div>
         `;
@@ -288,92 +293,46 @@ const app = {
     renderManufacturing() {
         const container = document.getElementById('module-container');
         container.innerHTML = `
-            <div class="space-y-8">
-                <div class="bg-white p-6 rounded-2xl border border-enterprise-200 shadow-sm">
-                    <h3 class="font-bold text-lg mb-6">Active Production Pipeline</h3>
-                    <div class="space-y-8">
-                        ${MOCK_DATA.manufacturing.map(job => `
-                            <div class="space-y-4">
-                                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                    <div>
-                                        <h4 class="font-bold text-enterprise-900">${job.id} | ${job.client}</h4>
-                                        <p class="text-sm text-enterprise-500">${job.project}</p>
-                                    </div>
-                                    <div class="flex items-center space-x-4">
-                                        <div class="text-right">
-                                            <p class="text-xs text-enterprise-400 uppercase font-bold">Progress</p>
-                                            <p class="text-sm font-bold text-enterprise-800">${job.progress}%</p>
-                                        </div>
-                                        <button class="p-2 bg-enterprise-50 rounded-lg hover:bg-enterprise-100"><i data-lucide="eye" class="w-4 h-4"></i></button>
-                                    </div>
-                                </div>
-                                <div class="relative flex items-center w-full px-4">
-                                    ${job.timeline.map((step, idx) => `
-                                        <div class="flex-1 flex items-center">
-                                            <div class="relative flex flex-col items-center">
-                                                <div class="w-4 h-4 rounded-full border-2 ${step.status === 'completed' ? 'bg-enterprise-accent border-enterprise-accent' : step.status === 'active' ? 'bg-white border-enterprise-accent' : 'bg-white border-enterprise-200'} z-10"></div>
-                                                <span class="absolute top-6 text-[10px] font-bold uppercase whitespace-nowrap ${step.status === 'pending' ? 'text-enterprise-300' : 'text-enterprise-800'}">${step.stage}</span>
-                                            </div>
-                                            ${idx < job.timeline.length - 1 ? `<div class="h-1 flex-1 ${job.timeline[idx+1].status === 'pending' ? 'bg-enterprise-100' : 'bg-enterprise-accent'} mx-[-2px]"></div>` : ''}
-                                        </div>
-                                    `).join('')}
-                                </div>
-                                <div class="pt-8 flex justify-end space-x-3">
-                                    <button class="text-xs font-bold text-enterprise-500 hover:text-enterprise-900">View Blueprint</button>
-                                    <button class="text-xs font-bold text-enterprise-accent">Update Status</button>
-                                </div>
-                            </div>
-                            ${job.id !== MOCK_DATA.manufacturing[MOCK_DATA.manufacturing.length-1].id ? '<hr class="border-enterprise-100">' : ''}
-                        `).join('')}
-                    </div>
-                </div>
-            </div>
-        `;
-    },
-
-    renderInventory() {
-        const container = document.getElementById('module-container');
-        container.innerHTML = `
             <div class="bg-white rounded-2xl border border-enterprise-200 shadow-sm overflow-hidden">
                 <div class="p-6 border-b border-enterprise-100 flex justify-between items-center">
-                    <h3 class="font-bold">Inventory Master List</h3>
+                    <h4 class="font-bold">Active Factory Job Bags</h4>
                     <div class="flex space-x-2">
-                        <input type="text" placeholder="Search SKU..." class="px-4 py-2 bg-enterprise-50 border border-enterprise-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-enterprise-accent/20">
-                        <button class="p-2 bg-enterprise-50 rounded-lg"><i data-lucide="download" class="w-4 h-4"></i></button>
+                        <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-[10px] font-bold uppercase tracking-widest">Live Updates</span>
                     </div>
                 </div>
                 <div class="data-table-wrapper">
-                    <table class="data-table">
+                    <table class="data-table w-full">
                         <thead>
-                            <tr>
-                                <th>Item Name</th>
-                                <th>SKU</th>
-                                <th>Stock</th>
-                                <th>Warehouse</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                            <tr class="bg-enterprise-50 text-[10px] font-bold text-enterprise-400 uppercase tracking-widest">
+                                <th class="px-6 py-4">Job ID</th>
+                                <th class="px-6 py-4">Client & Project</th>
+                                <th class="px-6 py-4">Current Station</th>
+                                <th class="px-6 py-4">Timeline</th>
+                                <th class="px-6 py-4">Status</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            ${MOCK_DATA.inventory.map(item => `
+                        <tbody class="divide-y divide-enterprise-100">
+                            ${MOCK_DATA.jobs.map(j => `
                                 <tr>
-                                    <td>
-                                        <div class="font-bold text-enterprise-800">${item.item}</div>
-                                        <div class="text-xs text-enterprise-400">${item.category}</div>
+                                    <td class="px-6 py-4 font-mono text-sm font-bold text-enterprise-900">${j.id}</td>
+                                    <td class="px-6 py-4">
+                                        <p class="font-bold text-enterprise-800">${j.client}</p>
+                                        <p class="text-xs text-enterprise-500">${j.title}</p>
                                     </td>
-                                    <td class="font-mono text-xs text-enterprise-500">${item.sku}</td>
-                                    <td class="font-bold">${item.stock} ${item.unit}</td>
-                                    <td class="text-enterprise-600">${item.warehouse}</td>
-                                    <td>
-                                        <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase ${
-                                            item.status === 'optimal' ? 'bg-green-100 text-green-700' : 
-                                            item.status === 'low' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
-                                        }">
-                                            ${item.status}
-                                        </span>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-2 h-2 bg-enterprise-accent rounded-full animate-pulse"></div>
+                                            <span class="text-sm font-medium">CNC Routing & Fab</span>
+                                        </div>
                                     </td>
-                                    <td>
-                                        <button class="text-enterprise-400 hover:text-enterprise-accent"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                                    <td class="px-6 py-4">
+                                        <div class="w-32 h-1.5 bg-enterprise-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-enterprise-accent" style="width: ${j.progress}%"></div>
+                                        </div>
+                                        <p class="text-[10px] text-enterprise-400 mt-1 font-bold uppercase">${j.progress}% Completion</p>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2 py-1 bg-enterprise-accent/10 text-enterprise-accent rounded text-[10px] font-bold uppercase">In Production</span>
                                     </td>
                                 </tr>
                             `).join('')}
@@ -384,133 +343,113 @@ const app = {
         `;
     },
 
-    renderQuoting() {
+    renderScheduling() {
         const container = document.getElementById('module-container');
         container.innerHTML = `
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div class="lg:col-span-2 space-y-6">
-                    <div class="bg-white p-8 rounded-2xl border border-enterprise-200 shadow-sm">
-                        <h3 class="font-bold text-xl mb-8">Quote Builder</h3>
-                        <div class="space-y-6">
-                            <div class="grid grid-cols-2 gap-4">
-                                <div class="space-y-2">
-                                    <label class="text-xs font-bold text-enterprise-400 uppercase">Customer</label>
-                                    <select class="w-full p-3 bg-enterprise-50 border border-enterprise-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-enterprise-accent/20">
-                                        <option>Select Customer...</option>
-                                        ${MOCK_DATA.crm.map(l => `<option>${l.company}</option>`).join('')}
-                                    </select>
-                                </div>
-                                <div class="space-y-2">
-                                    <label class="text-xs font-bold text-enterprise-400 uppercase">Project Ref</label>
-                                    <input type="text" placeholder="e.g. Q-9921" class="w-full p-3 bg-enterprise-50 border border-enterprise-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-enterprise-accent/20">
-                                </div>
-                            </div>
-                            
-                            <hr class="border-enterprise-100">
-                            
-                            <div class="space-y-4">
-                                <div class="flex justify-between items-center">
-                                    <h4 class="font-bold text-enterprise-700">Line Items</h4>
-                                    <button class="text-enterprise-accent text-sm font-bold">+ Add Line</button>
-                                </div>
-                                <div class="space-y-3">
-                                    <div class="flex items-center space-x-4 p-4 bg-enterprise-50 rounded-xl border border-enterprise-200">
-                                        <div class="flex-1">
-                                            <p class="text-sm font-bold">Custom Component Machining</p>
-                                            <p class="text-xs text-enterprise-500">Precision milling and finishing</p>
-                                        </div>
-                                        <div class="w-20">
-                                            <input type="number" value="10" class="w-full bg-white border border-enterprise-200 rounded p-1 text-center text-sm">
-                                        </div>
-                                        <div class="w-32 text-right">
-                                            <p class="text-sm font-bold">$12,400.00</p>
-                                        </div>
-                                        <button class="text-enterprise-300 hover:text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                                    </div>
-                                    <div class="flex items-center space-x-4 p-4 bg-enterprise-50 rounded-xl border border-enterprise-200">
-                                        <div class="flex-1">
-                                            <p class="text-sm font-bold">Material Sourcing (Titanium)</p>
-                                            <p class="text-xs text-enterprise-500">Certified Grade 5 plates</p>
-                                        </div>
-                                        <div class="w-20">
-                                            <input type="number" value="2" class="w-full bg-white border border-enterprise-200 rounded p-1 text-center text-sm">
-                                        </div>
-                                        <div class="w-32 text-right">
-                                            <p class="text-sm font-bold">$4,800.00</p>
-                                        </div>
-                                        <button class="text-enterprise-300 hover:text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                                    </div>
-                                </div>
-                            </div>
+            <div class="bg-white rounded-2xl border border-enterprise-200 shadow-sm p-6 space-y-8">
+                <div class="flex justify-between items-center">
+                    <h4 class="font-bold">Machine Capacity Schedule</h4>
+                    <div class="flex space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 bg-enterprise-accent rounded"></div>
+                            <span class="text-xs text-enterprise-500 font-medium">Active Job</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 bg-enterprise-100 rounded"></div>
+                            <span class="text-xs text-enterprise-500 font-medium">Idle Capacity</span>
                         </div>
                     </div>
                 </div>
                 
-                <div class="space-y-6">
-                    <div class="bg-enterprise-900 text-white p-8 rounded-2xl shadow-xl">
-                        <h3 class="font-bold text-lg mb-6">Summary</h3>
-                        <div class="space-y-4 text-sm">
-                            <div class="flex justify-between">
-                                <span class="text-enterprise-400">Subtotal</span>
-                                <span>$17,200.00</span>
+                <div class="space-y-4 industrial-grid p-4 rounded-xl border border-enterprise-100">
+                    ${MOCK_DATA.scheduling.centers.map(center => `
+                        <div class="gantt-row">
+                            <div class="w-48 flex-shrink-0">
+                                <p class="text-xs font-bold text-enterprise-800">${center.name}</p>
+                                <p class="text-[10px] text-enterprise-400 uppercase font-bold">${center.capacity}% Utilization</p>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-enterprise-400">GST (10%)</span>
-                                <span>$1,720.00</span>
-                            </div>
-                            <div class="h-px bg-white/10 my-4"></div>
-                            <div class="flex justify-between text-xl font-bold">
-                                <span>Total</span>
-                                <span class="text-enterprise-accent">$18,920.00</span>
+                            <div class="flex-1 h-full flex items-center relative ml-4">
+                                ${center.jobs.length > 0 ? `
+                                    <div class="gantt-bar bg-enterprise-accent/90" style="left: 10%; width: 60%">
+                                        <span class="gantt-label">${center.jobs[0]}</span>
+                                    </div>
+                                ` : ''}
+                                <div class="absolute inset-0 flex divide-x divide-enterprise-100/50 pointer-events-none">
+                                    ${Array(12).fill(0).map(() => `<div class="flex-1"></div>`).join('')}
+                                </div>
                             </div>
                         </div>
-                        <button onclick="app.showToast('Quote Generated', 'PDF has been sent to client portal.')" class="w-full mt-8 py-4 bg-enterprise-accent hover:bg-blue-600 transition-all rounded-xl font-bold">
-                            Generate & Send
-                        </button>
-                    </div>
+                    `).join('')}
                 </div>
             </div>
         `;
     },
 
-    renderWorkforce() {
+    renderShopFloor() {
         const container = document.getElementById('module-container');
         container.innerHTML = `
-            <div class="space-y-8">
-                <div class="bg-white p-6 rounded-2xl border border-enterprise-200 shadow-sm">
-                    <div class="flex justify-between items-center mb-8">
-                        <h3 class="font-bold text-lg">Team Capacity Planning</h3>
-                        <div class="flex space-x-2">
-                            <button class="p-2 border rounded-lg"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-                            <button class="px-4 py-2 border rounded-lg text-sm font-bold">May 2024</button>
-                            <button class="p-2 border rounded-lg"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                ${MOCK_DATA.scheduling.team.map(staff => `
+                    <div class="shop-floor-card ${staff.status === 'break' ? 'border-amber-400' : ''}">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-10 h-10 bg-enterprise-50 rounded-full flex items-center justify-center font-bold text-enterprise-400">
+                                ${staff.name.split(' ').map(n => n[0]).join('')}
+                            </div>
+                            <span class="px-2 py-0.5 rounded text-[8px] font-bold uppercase ${staff.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}">
+                                ${staff.status}
+                            </span>
+                        </div>
+                        <h5 class="font-bold text-enterprise-900">${staff.name}</h5>
+                        <p class="text-xs text-enterprise-500 mb-4">${staff.job || 'Available for Job Assignment'}</p>
+                        <div class="flex items-center space-x-2 pt-4 border-t border-enterprise-50">
+                            <i data-lucide="clock" class="w-3 h-3 text-enterprise-300"></i>
+                            <span class="text-[10px] font-bold text-enterprise-400">Clocked in at ${staff.clockIn}</span>
                         </div>
                     </div>
-                    
-                    <div class="space-y-6">
-                        ${MOCK_DATA.workforce.map(member => `
-                            <div class="flex items-center space-x-6">
-                                <div class="w-48">
-                                    <p class="font-bold text-enterprise-800">${member.name}</p>
-                                    <p class="text-xs text-enterprise-500">${member.role}</p>
-                                </div>
-                                <div class="flex-1 h-8 bg-enterprise-50 rounded-lg overflow-hidden flex relative">
-                                    ${member.availability === 'busy' ? `
-                                        <div class="absolute inset-y-0 left-[20%] w-[40%] bg-enterprise-accent/30 border-x border-enterprise-accent flex items-center justify-center">
-                                            <span class="text-[10px] font-bold text-enterprise-accent">${member.currentJob}</span>
-                                        </div>
-                                    ` : member.availability === 'on-leave' ? `
-                                        <div class="absolute inset-0 bg-red-50 flex items-center justify-center">
-                                            <span class="text-[10px] font-bold text-red-400 uppercase tracking-widest">Out of Office</span>
-                                        </div>
-                                    ` : ''}
-                                    <div class="flex-1 grid grid-cols-7 divide-x divide-enterprise-100 h-full">
-                                        ${Array(7).fill(0).map(() => `<div></div>`).join('')}
-                                    </div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
+                `).join('')}
+            </div>
+        `;
+    },
+
+    renderInventory() {
+        const container = document.getElementById('module-container');
+        container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-enterprise-200 shadow-sm overflow-hidden">
+                <div class="p-6 border-b border-enterprise-100 flex justify-between items-center bg-enterprise-50/50">
+                    <h4 class="font-bold">Global Material Catalog</h4>
+                    <button class="px-4 py-2 bg-enterprise-accent text-white rounded-xl text-xs font-bold shadow-lg shadow-enterprise-accent/20">Raise PO</button>
+                </div>
+                <div class="data-table-wrapper">
+                    <table class="data-table w-full">
+                        <thead>
+                            <tr class="bg-enterprise-50 text-[10px] font-bold text-enterprise-400 uppercase tracking-widest">
+                                <th class="px-6 py-4">Material ID</th>
+                                <th class="px-6 py-4">Description</th>
+                                <th class="px-6 py-4 text-right">In Stock</th>
+                                <th class="px-6 py-4">Status</th>
+                                <th class="px-6 py-4">Location</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-enterprise-100">
+                            ${MOCK_DATA.inventory.map(inv => `
+                                <tr>
+                                    <td class="px-6 py-4 font-mono text-sm font-bold text-enterprise-900">${inv.id}</td>
+                                    <td class="px-6 py-4 font-bold text-enterprise-800">${inv.item}</td>
+                                    <td class="px-6 py-4 text-right">
+                                        <span class="font-bold ${inv.status === 'Critical' ? 'text-red-500' : 'text-enterprise-900'}">${inv.stock}</span>
+                                        <span class="text-[10px] text-enterprise-400 font-bold uppercase ml-1">Units</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                                            inv.status === 'Optimal' ? 'bg-green-100 text-green-700' : 
+                                            inv.status === 'Low' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
+                                        }">${inv.status}</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-xs font-medium text-enterprise-600">${inv.warehouse}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
                 </div>
             </div>
         `;
@@ -519,41 +458,44 @@ const app = {
     renderReports() {
         const container = document.getElementById('module-container');
         container.innerHTML = `
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div class="bg-white p-6 rounded-2xl border border-enterprise-200 shadow-sm lg:col-span-2">
-                    <h3 class="font-bold mb-6">Financial Overview (Annual)</h3>
-                    <div class="h-80 flex items-end justify-between space-x-4 px-4">
-                        ${[65, 45, 75, 55, 85, 40, 95, 70, 60, 80, 50, 90].map(h => `
-                            <div class="group relative flex-1">
-                                <div class="bg-enterprise-accent/10 group-hover:bg-enterprise-accent/20 transition-all rounded-t-lg w-full" style="height: ${h}%"></div>
-                                <div class="absolute bottom-[-24px] left-1/2 -translate-x-1/2 text-[10px] text-enterprise-400 uppercase font-bold">M</div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-2xl border border-enterprise-200 shadow-sm">
+                    <h4 class="font-bold mb-8 text-sm uppercase tracking-widest text-enterprise-400">Job P&L Variance</h4>
+                    <div class="space-y-6">
+                        ${MOCK_DATA.jobs.map(j => `
+                            <div class="p-6 bg-enterprise-50 rounded-2xl border border-enterprise-100">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h5 class="font-bold text-enterprise-900">${j.id} - ${j.client}</h5>
+                                    <span class="px-3 py-1 bg-enterprise-accent text-white rounded-lg text-xs font-bold">${j.pnl.margin} Margin</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-8">
+                                    <div class="space-y-1">
+                                        <p class="text-[10px] font-bold text-enterprise-400 uppercase">Estimated Budget</p>
+                                        <p class="text-xl font-bold text-enterprise-800">$${j.pnl.estimated.toLocaleString()}</p>
+                                    </div>
+                                    <div class="space-y-1">
+                                        <p class="text-[10px] font-bold text-enterprise-400 uppercase">Actual Spend</p>
+                                        <p class="text-xl font-bold text-enterprise-900">$${j.pnl.actual.toLocaleString()}</p>
+                                    </div>
+                                </div>
+                                <div class="mt-6 w-full h-2 bg-enterprise-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-green-500" style="width: 63%"></div>
+                                </div>
+                                <p class="text-[10px] font-bold text-enterprise-500 mt-2">63.3% of Budget Consumed</p>
                             </div>
                         `).join('')}
                     </div>
                 </div>
-                <div class="bg-white p-6 rounded-2xl border border-enterprise-200 shadow-sm">
-                    <h3 class="font-bold mb-6">Operations Mix</h3>
-                    <div class="space-y-6">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-medium">Manufacturing</span>
-                            <span class="text-sm font-bold">42%</span>
-                        </div>
-                        <div class="w-full h-2 bg-enterprise-100 rounded-full">
-                            <div class="w-[42%] h-full bg-enterprise-accent rounded-full"></div>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-medium">Research & Dev</span>
-                            <span class="text-sm font-bold">28%</span>
-                        </div>
-                        <div class="w-full h-2 bg-enterprise-100 rounded-full">
-                            <div class="w-[28%] h-full bg-enterprise-600 rounded-full"></div>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-medium">Sales & Mktg</span>
-                            <span class="text-sm font-bold">30%</span>
-                        </div>
-                        <div class="w-full h-2 bg-enterprise-100 rounded-full">
-                            <div class="w-[30%] h-full bg-enterprise-400 rounded-full"></div>
+                
+                <div class="bg-white p-8 rounded-2xl border border-enterprise-200 shadow-sm">
+                    <h4 class="font-bold mb-8 text-sm uppercase tracking-widest text-enterprise-400">Division Breakdown</h4>
+                    <div class="h-80 flex items-center justify-center">
+                        <div class="relative w-64 h-64 border-8 border-enterprise-accent/10 rounded-full flex items-center justify-center">
+                            <div class="absolute inset-0 border-8 border-enterprise-accent rounded-full" style="clip-path: inset(0 0 50% 0)"></div>
+                            <div class="text-center">
+                                <p class="text-2xl font-bold text-enterprise-900">Exhibition</p>
+                                <p class="text-xs font-bold text-enterprise-500 uppercase tracking-widest">Lead Division</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -561,50 +503,133 @@ const app = {
         `;
     },
 
-    renderSettings() {
+    renderDesign() {
         const container = document.getElementById('module-container');
         container.innerHTML = `
-            <div class="max-w-4xl space-y-8">
-                <div class="bg-white rounded-2xl border border-enterprise-200 shadow-sm">
-                    <div class="p-8 space-y-8">
-                        <div class="flex items-center space-x-4">
-                            <div class="w-20 h-20 bg-enterprise-100 rounded-2xl flex items-center justify-center text-enterprise-400">
-                                <i data-lucide="image" class="w-8 h-8"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-lg">Company Profile</h4>
-                                <button class="text-sm text-enterprise-accent font-bold">Change Logo</button>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="md:col-span-2 bg-white p-6 rounded-2xl border border-enterprise-200 shadow-sm space-y-6">
+                    <h4 class="font-bold">Project Design Briefs</h4>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="aspect-video bg-enterprise-50 rounded-xl border border-dashed border-enterprise-300 flex flex-col items-center justify-center space-y-3 group hover:border-enterprise-accent transition-all cursor-pointer">
+                            <i data-lucide="upload-cloud" class="w-8 h-8 text-enterprise-300 group-hover:text-enterprise-accent transition-all"></i>
+                            <span class="text-xs font-bold text-enterprise-400 group-hover:text-enterprise-900">Upload Fabrication Render</span>
+                        </div>
+                        <div class="aspect-video relative rounded-xl overflow-hidden shadow-sm group border border-enterprise-100">
+                            <img src="https://images.unsplash.com/photo-1517146492589-98e945b36996?q=80&w=2000" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-all">
+                            <div class="absolute inset-0 bg-gradient-to-t from-enterprise-900/60 to-transparent"></div>
+                            <div class="absolute bottom-3 left-3">
+                                <p class="text-[10px] font-bold text-white uppercase tracking-widest">v1.2 Approved</p>
+                                <p class="text-xs font-bold text-white">Steel Frame Assembly</p>
                             </div>
                         </div>
-                        
-                        <div class="grid grid-cols-2 gap-6">
-                            <div class="space-y-2">
-                                <label class="text-xs font-bold text-enterprise-400 uppercase">Entity Name</label>
-                                <input type="text" value="Odoo Implementation Specialists AU" class="w-full p-3 bg-enterprise-50 border border-enterprise-200 rounded-xl">
-                            </div>
-                            <div class="space-y-2">
-                                <label class="text-xs font-bold text-enterprise-400 uppercase">ABN / Tax ID</label>
-                                <input type="text" value="45 123 456 789" class="w-full p-3 bg-enterprise-50 border border-enterprise-200 rounded-xl">
-                            </div>
-                        </div>
-                        
-                        <div class="space-y-4">
-                            <h4 class="font-bold text-enterprise-700">Integrations</h4>
-                            <div class="flex items-center justify-between p-4 bg-enterprise-50 rounded-xl border border-enterprise-200">
+                    </div>
+                </div>
+            </div>
+        `;
+    },
+
+    renderDelivery() {
+        const container = document.getElementById('module-container');
+        container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-enterprise-200 shadow-sm p-8 space-y-8">
+                <h4 class="font-bold text-sm uppercase tracking-widest text-enterprise-400">Logistics & Installation Tracking</h4>
+                <div class="space-y-12">
+                    ${MOCK_DATA.delivery.map(d => `
+                        <div class="relative">
+                            <div class="flex justify-between items-center mb-8">
                                 <div class="flex items-center space-x-4">
-                                    <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center font-bold text-enterprise-900 border shadow-sm">X</div>
+                                    <div class="w-12 h-12 bg-enterprise-accent text-white rounded-2xl flex items-center justify-center shadow-lg shadow-enterprise-accent/20">
+                                        <i data-lucide="truck" class="w-6 h-6"></i>
+                                    </div>
                                     <div>
-                                        <p class="text-sm font-bold">Xero Accounting</p>
-                                        <p class="text-xs text-enterprise-500">Last synced 2 hours ago</p>
+                                        <p class="font-bold text-enterprise-900">Delivery ${d.id} | ${d.job}</p>
+                                        <p class="text-xs text-enterprise-500">Destination: ${d.destination}</p>
                                     </div>
                                 </div>
-                                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-[10px] font-bold uppercase">Connected</span>
+                                <div class="text-right">
+                                    <p class="text-xs font-bold text-enterprise-400 uppercase">Estimated Arrival</p>
+                                    <p class="text-sm font-bold text-enterprise-800">${d.ETA}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4 px-4">
+                                ${['Warehouse', 'Transport', 'On Site', 'Installed'].map((step, idx) => `
+                                    <div class="flex-1 flex items-center">
+                                        <div class="relative flex flex-col items-center">
+                                            <div class="w-4 h-4 rounded-full border-2 ${idx <= 1 ? 'bg-enterprise-accent border-enterprise-accent' : 'bg-white border-enterprise-200'} z-10"></div>
+                                            <span class="absolute top-6 text-[10px] font-bold uppercase whitespace-nowrap text-enterprise-400">${step}</span>
+                                        </div>
+                                        ${idx < 3 ? `<div class="h-1 flex-1 ${idx < 1 ? 'bg-enterprise-accent' : 'bg-enterprise-100'} mx-[-2px]"></div>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    },
+
+    renderInvoicing() {
+        const container = document.getElementById('module-container');
+        container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-enterprise-200 shadow-sm p-8 text-center py-20">
+                <div class="w-20 h-20 bg-enterprise-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i data-lucide="credit-card" class="w-10 h-10 text-enterprise-accent"></i>
+                </div>
+                <h4 class="text-2xl font-bold text-enterprise-900 mb-2">Automated Billing Logic</h4>
+                <p class="text-enterprise-500 max-w-md mx-auto mb-10">Generate milestone-based deposit and final invoices linked directly to Job completion states.</p>
+                <div class="flex justify-center space-x-4">
+                    <button class="px-8 py-3 bg-enterprise-accent text-white rounded-xl font-bold shadow-lg">New Invoice</button>
+                    <button class="px-8 py-3 bg-enterprise-50 text-enterprise-800 border border-enterprise-200 rounded-xl font-bold">Xero Sync State</button>
+                </div>
+            </div>
+        `;
+    },
+
+    renderCommunications() {
+        const container = document.getElementById('module-container');
+        container.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 h-[600px]">
+                <div class="bg-white rounded-2xl border border-enterprise-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-6 border-b border-enterprise-100 font-bold">Channels</div>
+                    <div class="flex-1 overflow-y-auto p-4 space-y-2">
+                        <div class="p-3 bg-enterprise-accent/10 text-enterprise-accent rounded-xl font-bold text-sm"># General Production</div>
+                        <div class="p-3 hover:bg-enterprise-50 rounded-xl text-sm text-enterprise-500"># Sydney Tech Expo</div>
+                        <div class="p-3 hover:bg-enterprise-50 rounded-xl text-sm text-enterprise-500"># Logistics Hub</div>
+                    </div>
+                </div>
+                <div class="lg:col-span-2 bg-white rounded-2xl border border-enterprise-200 shadow-sm flex flex-col">
+                    <div class="p-6 border-b border-enterprise-100 font-bold">Production Thread: Sydney Tech Expo</div>
+                    <div class="flex-1 p-6 space-y-6 overflow-y-auto">
+                        <div class="flex space-x-3">
+                            <div class="w-8 h-8 bg-enterprise-200 rounded-full"></div>
+                            <div>
+                                <p class="text-xs font-bold text-enterprise-900">Project Manager <span class="text-enterprise-400 font-normal ml-2">10:45 AM</span></p>
+                                <p class="text-sm bg-enterprise-50 p-3 rounded-2xl mt-1">Has the CNC routing for the hall 4 frame started yet?</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-3 flex-row-reverse space-x-reverse">
+                            <div class="w-8 h-8 bg-enterprise-accent rounded-full"></div>
+                            <div>
+                                <p class="text-xs font-bold text-enterprise-900 text-right">Shop Foreman <span class="text-enterprise-400 font-normal mr-2">10:50 AM</span></p>
+                                <p class="text-sm bg-enterprise-accent text-white p-3 rounded-2xl mt-1">Yes, machines WC-01 and WC-02 are active. 65% complete.</p>
                             </div>
                         </div>
                     </div>
-                    <div class="p-8 bg-enterprise-50 border-t border-enterprise-200 flex justify-end">
-                        <button onclick="app.showToast('Settings Saved', 'System configuration has been updated.')" class="px-6 py-2 bg-enterprise-accent text-white rounded-lg font-bold hover:bg-blue-600">Save Changes</button>
-                    </div>
+                </div>
+            </div>
+        `;
+    },
+
+    renderPortal() {
+        const container = document.getElementById('module-container');
+        container.innerHTML = `
+            <div class="max-w-4xl mx-auto space-y-8">
+                <div class="bg-enterprise-900 p-12 rounded-[40px] text-white text-center shadow-2xl relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-br from-enterprise-accent/20 to-transparent"></div>
+                    <h3 class="text-4xl font-bold mb-6 relative">The Client Portal</h3>
+                    <p class="text-enterprise-300 text-lg mb-10 relative">Give your clients direct visibility into their projects, quote approvals, and RFQs with a simplified, secure interface.</p>
+                    <button class="px-10 py-4 bg-enterprise-accent text-white rounded-2xl font-bold shadow-2xl relative">Preview Portal View</button>
                 </div>
             </div>
         `;
@@ -616,96 +641,18 @@ const app = {
         const toast = document.getElementById('toast');
         document.getElementById('toast-title').innerText = title;
         document.getElementById('toast-message').innerText = message;
-        
-        gsap.to(toast, { 
-            y: 0, 
-            opacity: 1, 
-            duration: 0.5, 
-            ease: "back.out(1.7)",
-            onComplete: () => {
-                setTimeout(() => {
-                    gsap.to(toast, { y: 100, opacity: 0, duration: 0.5, ease: "power2.in" });
-                }, 3000);
-            }
-        });
-    },
-
-    showLeadDetail(id) {
-        const lead = MOCK_DATA.crm.find(l => l.id === id);
-        if (!lead) return;
-        
-        const backdrop = document.getElementById('modal-backdrop');
-        const content = document.getElementById('modal-content');
-        
-        content.innerHTML = `
-            <div class="p-8">
-                <div class="flex justify-between items-start mb-6">
-                    <div>
-                        <span class="text-xs font-bold text-enterprise-accent uppercase tracking-widest">${lead.industry}</span>
-                        <h2 class="text-2xl font-bold text-enterprise-900">${lead.company}</h2>
-                    </div>
-                    <button onclick="app.closeModal()" class="p-2 hover:bg-enterprise-50 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
-                </div>
-                
-                <div class="grid grid-cols-2 gap-8 mb-8">
-                    <div>
-                        <p class="text-xs font-bold text-enterprise-400 uppercase mb-1">Primary Contact</p>
-                        <p class="font-medium">${lead.contact}</p>
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-enterprise-400 uppercase mb-1">Deal Value</p>
-                        <p class="font-bold text-enterprise-accent text-lg">${lead.value}</p>
-                    </div>
-                </div>
-                
-                <div class="space-y-4">
-                    <p class="text-xs font-bold text-enterprise-400 uppercase">Recent Activity</p>
-                    <div class="space-y-3">
-                        <div class="flex space-x-3">
-                            <div class="w-2 h-2 bg-enterprise-accent rounded-full mt-1.5"></div>
-                            <div>
-                                <p class="text-sm font-bold">Proposal Sent</p>
-                                <p class="text-xs text-enterprise-500">May 5, 2024 at 10:30 AM</p>
-                            </div>
-                        </div>
-                        <div class="flex space-x-3">
-                            <div class="w-2 h-2 bg-enterprise-200 rounded-full mt-1.5"></div>
-                            <div>
-                                <p class="text-sm">Discovery Meeting</p>
-                                <p class="text-xs text-enterprise-500">May 1, 2024 at 2:00 PM</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="mt-8 flex space-x-4">
-                    <button onclick="app.closeModal(); app.showToast('Updated', 'Lead status changed to Proposal.')" class="flex-1 py-3 bg-enterprise-accent text-white rounded-xl font-bold">Promote Stage</button>
-                    <button class="flex-1 py-3 border border-enterprise-200 rounded-xl font-bold hover:bg-enterprise-50">Edit Detail</button>
-                </div>
-            </div>
-        `;
-        
-        backdrop.classList.remove('hidden');
-        gsap.to(backdrop, { opacity: 1, duration: 0.3 });
-        gsap.to(content, { scale: 1, duration: 0.4, ease: "back.out(1.2)" });
-        
-        lucide.createIcons();
+        gsap.to(toast, { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.7)", onComplete: () => {
+            setTimeout(() => gsap.to(toast, { y: 100, opacity: 0, duration: 0.5 }), 3000);
+        }});
     },
 
     closeModal() {
         const backdrop = document.getElementById('modal-backdrop');
         const content = document.getElementById('modal-content');
-        
         gsap.to(content, { scale: 0.95, duration: 0.2 });
-        gsap.to(backdrop, { 
-            opacity: 0, 
-            duration: 0.3, 
-            onComplete: () => {
-                backdrop.classList.add('hidden');
-            } 
-        });
+        gsap.to(backdrop, { opacity: 0, duration: 0.3, onComplete: () => backdrop.classList.add('hidden') });
     }
 };
 
-// Start the app when window loads
 window.addEventListener('load', () => app.init());
+window.app = app; // Global access for inline onclicks
